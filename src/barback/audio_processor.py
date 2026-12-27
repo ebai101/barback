@@ -4,7 +4,7 @@ import librosa
 import numpy as np
 from pedalboard import Pedalboard, load_plugin
 
-from barback.audio_file import AudioFile
+from barback.audio_file import AudioFile, is_loop_filename
 from barback.config import BarbackConfig
 from barback.util.logger import get_logger
 
@@ -238,6 +238,9 @@ class AudioProcessor:
             "" if a fix was applied and written,
             otherwise a non-empty string describing why it was skipped.
         """
+        if not is_loop_filename(af.file_path):
+            return f"Skipped loop fix for {af.file_path.name}: one-shot"
+
         self.logger.info(
             f"Starting loop fix: {af.file_path.name}",
             extra={"filepath": af, "operation": "fix_loop"},
@@ -287,6 +290,9 @@ class AudioProcessor:
         Trim silence from the beginning and end of a one-shot based on validation logic.
         Returns empty string on success, or a note on why it was skipped.
         """
+        if is_loop_filename(af.file_path):
+            return f"Skipped silence fix for {af.file_path.name}: loop"
+
         self.logger.info(
             f"Starting silence fix: {af.file_path.name}",
             extra={"filepath": af, "operation": "fix_silence"},

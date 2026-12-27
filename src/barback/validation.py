@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Iterable, List
 
-from barback.audio_file import AudioFile
+from barback.audio_file import AudioFile, is_loop_filename
 from barback.config import get_config
 from barback.util.logger import get_logger
 from barback.util.types import Issue
@@ -47,11 +47,10 @@ def check_silence(af: AudioFile) -> List[Issue]:
     logger = get_logger()
     issues: List[Issue] = []
 
-    start, end = af.get_start_end_silence()
-
-    name = str(af.file_path)
-    if "loop" in name.lower():
+    if is_loop_filename(af.file_path):
         return []
+
+    start, end = af.get_start_end_silence()
 
     # Check start
     if start >= 500:
@@ -100,7 +99,7 @@ def check_loop(af: AudioFile) -> List[Issue]:
     issues: List[Issue] = []
 
     # If filename does not suggest loop, skip this check
-    if "loop" not in str(af.file_path).lower():
+    if not is_loop_filename(af.file_path):
         return issues
 
     resp = af.is_loop()
@@ -143,7 +142,7 @@ def check_tonal_loop_key_signature(af: AudioFile) -> List[Issue]:
         issues.append(Issue("Key sig", "multiple key signatures"))
         # Still continue; filename format may also be wrong.
 
-    if "loop" not in af.file_path.name:
+    if not is_loop_filename(af.file_path):
         return issues
 
     # Only enforce for loops that are not clearly drums/percussion
