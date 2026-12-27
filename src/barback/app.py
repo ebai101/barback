@@ -914,7 +914,9 @@ class Barback(App):
                 if not silence_files:
                     self.info("No silence issues found")
                     return
-                fix_silence_all_files(self, self.state, self.audio_processor, zc_files)
+                fix_silence_all_files(
+                    self, self.state, self.audio_processor, silence_files
+                )
 
             elif fix_type == "fix_zc":
                 if not zc_files:

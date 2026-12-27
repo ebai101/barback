@@ -13,6 +13,11 @@ from barback.util.logger import get_logger
 from barback.util.types import LoopResponse
 
 
+def is_loop_filename(path: Path) -> bool:
+    """Use the sample name, independent of its parent folders or measured length."""
+    return "loop" in path.name.lower()
+
+
 @dataclass
 class AudioFileError(Exception):
     message: str

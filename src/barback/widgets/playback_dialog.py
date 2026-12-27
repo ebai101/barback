@@ -10,6 +10,7 @@ from textual.screen import ModalScreen
 from textual.timer import Timer
 from textual.widgets import Button, Footer, Input, ProgressBar, Static
 
+from barback.audio_file import is_loop_filename
 from barback.util.logger import get_logger
 
 
@@ -38,7 +39,7 @@ class PlaybackDialog(ModalScreen[tuple[bool, str] | None]):
         self.sample_rate: int = 44100
         self.stream: sd.OutputStream | None = None
         self.is_playing: bool = False
-        self.is_looping: bool = "loop" in str(file_path).lower()
+        self.is_looping: bool = is_loop_filename(file_path)
         self.position: int = 0
         self.duration: float = 0.0
 
